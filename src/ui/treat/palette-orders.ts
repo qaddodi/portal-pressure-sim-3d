@@ -7,7 +7,7 @@ import { SURGICAL, placeShunt, removeShunt, shuntName, orderShown, procedures, g
 import { clamp } from '../../shared/num.ts';
 
 export type Work = (n: number | null) => void;
-const NO_ENV: Env = { say() {}, select() {}, action() {} };
+const NO_ENV: Env = { say() {}, done() {}, select() {}, action() {} };
 
 const VESSELS: readonly [string, string][] = [['PV_TRUNK', 'portal vein'], ['SV_CONF', 'splenic vein'], ['SMV_CONF', 'superior mesenteric vein'], ['RHV_IVC', 'right hepatic vein'], ['IVCS_RA', 'suprahepatic ivc']];
 const REMOVE: readonly [string, string][] = [['warren', 'distal splenorenal shunt (DSRS)'], ['pc-es', 'portocaval shunt'], ['mesocaval', 'mesocaval shunt'], ['rex', 'Meso-Rex bypass']];

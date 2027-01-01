@@ -5,7 +5,7 @@ import { UI } from '../src/ui/strings.generated.ts';
 import { commandWork, commandOffered, isOrderCommand } from '../src/ui/treat/palette-orders.ts';
 import { isWiredCommand } from '../src/ui/search/wired.ts';
 
-const env = { say() {}, select() {}, action() {} };
+const env = { say() {}, done() {}, select() {}, action() {} };
 
 test('every Change and Treat command the palette lists is an order here', () => {
   const rows = UI.search.commands.filter((c) => c.group === 'Treat' || c.group === 'Change');

@@ -1,6 +1,5 @@
 // B9's wiring, once at start: Treat answers its button and the T key, the scene's picks select a structure, and the loaded patient's own settings are kept as the base the
 // Changes list measures against. Returns the remover (a test or hot reload undoes it all).
-import { startChangeNotes } from './change-note.ts';
 import { registerFeature } from '../shell/features.ts';
 import { useShell, SHELL_PANEL_IDS } from '../shell/store.ts';
 import { useTreat } from '../treat/store.ts';
@@ -38,7 +37,6 @@ export function startActions(): () => void {
   // History: a change is named by activeInterventions, and every learner change is one entry (a slider drag is one: the timeline debounces it)
   setInterventionLabels((p) => new Map(activeInterventions(p as never).map((a) => [a.key, a.label])));
   off.push(onParamsChange(({ label, history }) => { if (history) timeline.noteChange(label); }));
-  off.push(startChangeNotes());
   // the inputs that go with what the figure was asked (src/scene/intent-log.ts: the last 60 s ride in a bug report)
   off.push(useShell.subscribe((s, p) => { if (s.view !== p.view) logInput(`view ${s.view}`); if (s.sheet !== p.sheet) logInput(`sheet ${s.sheet ?? 'closed'}`); }));
   off.push(useShell.subscribe((s, p) => { if (s.panels !== p.panels) logInput(`panels ${SHELL_PANEL_IDS.filter((k) => s.panels[k]).join(' ') || 'closed'}`); }));

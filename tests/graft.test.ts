@@ -59,7 +59,7 @@ test('each of the three orders takes itself out when its row is pressed again, a
   setParams(p0); presetStarted('cirr-decomp', p0);
   updateParams((p) => { p.cirrhosis = 0.5; return p; }, { label: 'Cirrhosis' });
   const own = structuredClone(currentParams()), said: string[] = [];
-  const env: Env = { say: (t) => { said.push(t); }, select: () => undefined, action: () => undefined };
+  const env: Env = { say: () => undefined, done: (t) => { said.push(t); }, select: () => undefined, action: () => undefined };
   const press = (id: string) => { const o = procedures().find((x) => x.id === id)!; o.run(env); return o.placed!(currentParams()); };
   assert.ok(procedures().filter((o) => ['ldlt', 'spleen3', 'hemi'].includes(o.id)).every((o) => o.again));
   assert.equal(press('ldlt'), true); assert.equal(currentParams().occluded.C3, true);

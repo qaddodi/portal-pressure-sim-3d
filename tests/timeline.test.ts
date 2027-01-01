@@ -135,7 +135,8 @@ test('going back to the newest entry is the live end, not a place in the past', 
   r.set({ a: 1 }, { t: 6 }); r.tl.recordAction('A'); await r.tick(100);
   r.tl.goTo(1);
   assert.equal(r.tl.cursor(), -1);
-  assert.equal(r.said.at(-1), 'Back to: A');
+  assert.equal(r.heard.at(-1), 'Back to: A');
+  assert.equal(r.said.at(-1), undefined, 'going back pops nothing up: the figure shows it');
 });
 
 test('fmtClock: minutes and seconds on the first day, the day count after', () => {

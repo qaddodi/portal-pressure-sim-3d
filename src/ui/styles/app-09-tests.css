@@ -148,10 +148,18 @@
    badge). Every line is one line high at all times, so nothing wraps and the bar does not shift as the numbers change. */
 /* The play row's three right-hand buttons: the same quiet 36 px icon button. */
 .vdock .tl-jumps { gap: 0; }
-.vdock :is(.tl-ff, .tl-pin) { position: relative; flex: none; width: var(--hit); height: var(--hit); min-width: 0; padding: 0; gap: 0; justify-content: center; border: 0; border-radius: var(--r-control); background: transparent; color: var(--text-2); }
-.vdock :is(.tl-ff, .tl-pin) :is(svg, .ic) { width: var(--ic-m); height: var(--ic-m); }
+.vdock .tl-undo, .vdock :is(.tl-ff, .tl-pin) { position: relative; flex: none; width: var(--hit); height: var(--hit); min-width: 0; padding: 0; gap: 0; justify-content: center; border: 0; border-radius: var(--r-control); background: transparent; color: var(--text-2); }
+.vdock .tl-undo :is(svg, .ic), .vdock :is(.tl-ff, .tl-pin) :is(svg, .ic) { width: var(--ic-m); height: var(--ic-m); }
 .vdock .tl-pin span { display: none; }
-@media (hover: hover) { .vdock :is(.tl-ff, .tl-pin) { --hv-bg: var(--surface-3); } .vdock :is(.tl-ff, .tl-pin):hover::before { opacity: 1 } .vdock :is(.tl-ff, .tl-pin):hover { color: var(--text); } }
+/* (Undo: always in its place, greyed until there is something to take back, and it eases between the two) */
+.vdock .tl-undo { transition: opacity var(--d-small) var(--ease), scale var(--d-flip) var(--ease); }
+.vdock .tl-ff[hidden] { display: none; }
+/* An upright phone: the day is the jump-ahead button, a finger's size, with the speed button's small caret to say it opens. */
+.app.thumb .vdock .timeline .tl-time.tl-when { display: inline-flex; align-items: center; justify-content: center; gap: 4px; flex: none; min-width: var(--hit); height: var(--hit); margin: 0; padding: 0 2px; border: 0; border-radius: var(--r-control); background: transparent; font-family: inherit; cursor: pointer; }
+.app.thumb .vdock .timeline .tl-time.tl-when::after { content: ''; width: 0; height: 0; border-left: 3.5px solid transparent; border-right: 3.5px solid transparent; border-top: 4px solid currentColor; opacity: .55; }
+/* (The smallest phones, 320 px: Chart keeps its icon and drops its word, so the day and Undo fit beside the reading.) */
+@media (max-width: 359px) { .app.thumb .vdock .readouts .rd-chart > span { display: none; } .app.thumb .vdock .readouts .rd-chart { width: var(--hit); justify-content: center; } }
+@media (hover: hover) { .vdock .tl-undo:not(:disabled):hover::before { opacity: 1 } .vdock .tl-undo:not(:disabled):hover { color: var(--text); } .vdock .tl-undo, .vdock :is(.tl-ff, .tl-pin) { --hv-bg: var(--surface-3); } .vdock :is(.tl-ff, .tl-pin):hover::before { opacity: 1 } .vdock :is(.tl-ff, .tl-pin):hover { color: var(--text); } }
 .vdock .tl-pin[aria-pressed="true"] { background: var(--text); color: var(--stage-bg); --hv-bg: var(--text); --hv-bd: transparent; }   /* (the hover rule above sets --hv-bg at the same weight: this one comes after it, so the pressed pill keeps its own fill under the pointer) */
 @media (pointer: coarse) { .vdock :is(.tl-ff, .tl-pin)::after { content: ''; position: absolute; inset: -2px; } }   /* (Jump ahead and Compare: a 40 px tap area, 4 px stays clear between neighbours) */
 .vdock .timeline { gap: 8px; }
